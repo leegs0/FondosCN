@@ -231,8 +231,37 @@ app.post("/api/admin/retiros/:id/accion", (req, res) => {
 });
 
 // ===== CLIENTE: OBTENER INVERSIONES =====
+app.post("/api/inversiones/reclamar", (req, res) => {
+  const { phone, id } = req.body;
+  const hoy = new Date().toISOString().split("T")[0];
 
-    if (err || !inv) return res.status(400).json({ error: "Inversión no encontrada" });
+  db.get("SELECT * FROM inversiones WHERE id = ?", [id], (err, inv) => {
+    if (err || !inv) {
+      return res.status(400).json({ error: "Inversión no encontrada" });
+    }
+
+    if (inv.ultimaRecompensa === hoy) {
+      return res.status(400).json({ error: "Ya reclamaste el subsidio diario hoy." });
+    }
+
+    if (inv.progreso < 100) {
+      return res.status(400).json({ error: "El subsidio solo se puede reclamar cuando la barra esté al 100%." });
+    }
+
+    // Actualizamos el saldo del usuario y reiniciamos el progreso
+    db.run("UPDATE usuarios SET saldo = saldo + ? WHERE phone = ?", [inv.diario, phone]);
+    db.run("UPDATE inversiones SET ultimaRecompensa = ?, progreso = 0 WHERE id = ?", [hoy, id], (err2) => {
+      if (err2) {
+        return res.status(500).json({ error: "Error al actualizar la inversión" });
+      }
+      res.json({ success: true, monto: inv.diario });
+    });
+  });
+});
+
+    
+
+if (err || !inv) return res.status(400).json({ error: "Inversión no encontrada" });
     if (inv.ultimaRecompensa === hoy)
       return res.status(400).json({ error: "Ya reclamaste el subsidio diario hoy." });
     if (inv.progreso < 100)
