@@ -240,9 +240,24 @@ app.get("/api/inversiones/:phone", (req, res) => {
 });
 
 // ===== CLIENTE: RECLAMAR SUBSIDIO =====
-app.post("/api/inversiones/reclamar", (req, res) => {
-  const { phone, id } = req.body;
-  const hoy = new Date().toISOString().split("T")[0];
+async function reclamarSubsidio(id) {
+  const phone = localStorage.getItem("phone");
+
+  const res = await fetch("/api/inversiones/reclamar", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ phone, id })
+  });
+
+  const data = await res.json();
+  if (data.success) {
+    alert("✅ Subsidio reclamado con éxito");
+    await actualizarSaldo();        // ← 💰 refresca saldo en pantalla
+    await actualizarInversiones();  // ← 🔁 vuelve a cargar las barras
+  } else {
+    alert(`❌ ${data.error}`);
+  }
+}
 
   db.get("SELECT * FROM inversiones WHERE id = ?", [id], (err, inv) => {
     if (err || !inv) return res.status(400).json({ error: "Inversión no encontrada" });
@@ -255,7 +270,53 @@ app.post("/api/inversiones/reclamar", (req, res) => {
     db.run("UPDATE inversiones SET ultimaRecompensa = ?, progreso = 0 WHERE id = ?", [hoy, id]);
     res.json({ success: true });
   });
-});
+
+
+async function actualizarSaldo() {
+  const phone = localStorage.getItem("phone");
+  const password = localStorage.getItem("password"); // o como guardes el login
+
+  const res = await fetch("/api/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ phone, password })
+  });
+
+  const data = await res.json();
+  if (data.saldo !== undefined) {
+    document.getElementById("saldoUsuario").innerText = `$${data.saldo.toLocaleString()}`;
+  }
+}
+
+async function actualizarInversiones() {
+  const phone = localStorage.getItem("phone");
+  const res = await fetch(`/api/inversiones/${phone}`);
+  const inversiones = await res.json();
+
+  const container = document.getElementById("inversionesContainer");
+  container.innerHTML = "";
+
+  inversiones.forEach(inv => {
+    const progreso = Math.round(inv.progreso);
+    container.innerHTML += `
+      <div class="card">
+        <h3>${inv.producto}</h3>
+        <div class="barra-progreso">
+          <div class="progreso" style="width:${progreso}%;"></div>
+        </div>
+        <p>${progreso}%</p>
+        <button onclick="reclamarSubsidio(${inv.id})" ${progreso < 100 ? "disabled" : ""}>
+          Reclamar Subsidio
+        </button>
+      </div>
+    `;
+  });
+}
+
+// Refrescar barras cada 5 segundos
+setInterval(actualizarInversiones, 5000);
+actualizarInversiones();
+
 
 // ===== ACTUALIZACIÓN AUTOMÁTICA DEL PROGRESO =====
 // Se ejecuta cada segundo y actualiza las barras de progreso según la hora de aprobación
