@@ -231,11 +231,7 @@ app.post("/api/admin/retiros/:id/accion", (req, res) => {
 });
 
 // ===== CLIENTE: OBTENER INVERSIONES =====
-app.post("/api/inversiones/reclamar", (req, res) => {
-  const { phone, id } = req.body;   // ✅ aquí traemos id y phone del cuerpo
-  const hoy = new Date().toISOString().split("T")[0];
 
-  db.get("SELECT * FROM inversiones WHERE id = ?", [id], (err, inv) => {
     if (err || !inv) return res.status(400).json({ error: "Inversión no encontrada" });
     if (inv.ultimaRecompensa === hoy)
       return res.status(400).json({ error: "Ya reclamaste el subsidio diario hoy." });
@@ -245,8 +241,7 @@ app.post("/api/inversiones/reclamar", (req, res) => {
     db.run("UPDATE usuarios SET saldo = saldo + ? WHERE phone = ?", [inv.diario, phone]);
     db.run("UPDATE inversiones SET ultimaRecompensa = ?, progreso = 0 WHERE id = ?", [hoy, id]);
     res.json({ success: true });
-  });
-});
+ 
 
     if (err) return res.status(500).json({ error: "Error al obtener inversiones" });
     res.json(rows);
