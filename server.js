@@ -1,6 +1,7 @@
 const express = require("express");
 const path = require("path");
 const app = express();
+app.use(express.json());
 const PORT = process.env.PORT || 3000;
 
 app.use(express.static(path.join(__dirname, "public")));
@@ -9,9 +10,6 @@ app.get("/", (req, res) => {
   res.sendFile(path.join(__dirname, "public", "home.html")); 
   // o "index.html" si usas ese nombre
 });
-
-app.listen(PORT, () => console.log(`🚀 Servidor corriendo en puerto ${PORT}`));
-
 
 // ✅ Conexión a la base de datos
 const sqlite3 = require("sqlite3").verbose();
