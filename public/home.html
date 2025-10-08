@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FCN - Panel Cliente</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .progress-bar {
+      background: #222;
+      border-radius: 6px;
+      height: 10px;
+      margin: 5px 0;
+      overflow: hidden;
+    }
+    .progress {
+      background: #00ff88;
+      height: 100%;
+      width: 0%;
+      transition: width 0.5s ease;
+    }
+    .btn[disabled] {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    /* Estilo para la sección Importante */
+    #section-info {
+      display: none;
+      text-align: left;
+    }
+    .info-box {
+      background: #0a0a0a;
+      border: 1px solid #00ff88;
+      border-radius: 8px;
+      padding: 15px;
+      color: #e6e6e6;
+      line-height: 1.6;
+    }
+    .info-box ul {
+      list-style-type: "✔️ ";
+      padding-left: 20px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Fondos de Inversión</h1>
+  </header>
+
+  <!-- Login -->
+  <div class="container" id="login">
+    <h2>Iniciar sesión</h2>
+    <input type="text" id="loginPhone" placeholder="Número de teléfono"><br>
+    <input type="password" id="loginPass" placeholder="Contraseña"><br>
+    <input type="text" id="inviteCode" placeholder="Código de invitación (opcional)"><br>
+    <button class="btn" onclick="login()">Entrar</button>
+    <p>FCN-FONDOS DE INVERSION</p>
+  </div>
+
+  <!-- Panel principal -->
+  <div class="container" id="home" style="display:none;">
+    <h2 id="welcome"></h2>
+
+    <!-- Inicio -->
+    <div id="section-home">
+      <h3>Productos de inversión</h3>
+      <div id="products"></div>
+      <p>FCN-FONDOS DE INVERSION</p>
+    </div>
+
+    <!-- Inversiones -->
+    <div id="section-investments" style="display:none;">
+      <h3>Mis Inversiones</h3>
+      <div id="investmentsList"></div>
+      <p>FCN-FONDOS DE INVERSION</p>
+    </div>
+
+    <!-- Equipo -->
+    <div id="section-team" style="display:none;">
+      <h3>Mi Equipo</h3>
+      <p>Únete a nuestro grupo de Telegram:</p>
+      <img src="assets/qrt.jpg" alt="QR Telegram" style="width:180px; border:2px solid #00ff88; border-radius:8px;">
+      <p>FCN-FONDOS DE INVERSION</p>
+    </div>
+
+    <!-- Perfil -->
+    <div id="section-profile" style="display:none;">
+      <h3>Mi Perfil</h3>
+      <p>Teléfono: <span id="profilePhone"></span></p>
+      <p><strong>Saldo:</strong> $<span id="profileBalance">0</span></p>
+      <p>FCN-FONDOS DE INVERSION</p>
+
+      <h4>Solicitar retiro</h4>
+      <input type="number" id="retiroMonto" placeholder="Monto mínimo 50,000"><br>
+      <input type="text" id="retiroNequi" placeholder="Número de Nequi"><br>
+      <button class="btn" onclick="solicitarRetiro()">Solicitar retiro</button>
+      <hr>
+      <button class="btn" onclick="logout()">Cerrar sesión</button>
+      <p>FCN-FONDOS DE INVERSION</p>
+    </div>
+
+    <!-- 📢 Importante -->
+    <div id="section-info" style="display:none;">
+      <h3>📢 Información Importante</h3>
+      <div class="info-box">
+        <p><strong>🟢 Mínimo de compra:</strong> $30,000</p>
+        <p><strong>🟢 Mínimo de retiro:</strong> $50,000</p>
+        <ul>
+          <li>Al comprar una inversión, escanea el código QR.</li>
+          <li>Envía al gerente el comprobante de pago.</li>
+          <li>Espera la aprobación del producto entre 24–48 hrs.</li>
+          <li>Después de ser aprobado, la inversión aparecerá en tu panel.</li>
+          <li>La barra de progreso se completará 24 hrs después de la aprobación.</li>
+          <li>El subsidio diario podrá reclamarse a la misma hora de la aprobación.</li>
+          <li>Si no lo reclamas un día, no se acumula ni se puede recuperar.</li>
+          <li>Los retiros son solo vía <strong>Nequi</strong>.</li>
+          <li>Usa el número con el que te registraste al solicitar un retiro.</li>
+          <li>El monto mínimo de retiro es <strong>$50,000</strong>; si es menor será rechazado.</li>
+          <li>Luego de solicitarlo, espera la aprobación del gerente (20–24 hrs).</li>
+          <li>Puedes realizar retiros <strong>24/7</strong>.</li>
+          <li>La unica inversion de menos de 60 dias de duracion es: La inversion Millonaria</li>
+        </ul>
+      </div>
+      <p>FCN-FONDOS DE INVERSION</p>
+    </div>
+
+  </div>
+
+  <!-- Pago -->
+  <div class="container" id="payment" style="display:none;">
+    <h2 id="payTitle"></h2>
+    <p>Monto: <span id="payAmount"></span></p>
+    <p>Beneficio diario: <span id="payDaily"></span></p>
+    <p>Beneficio total: <span id="payTotal"></span></p>
+    <div style="margin:1.5rem auto; width:220px; height:220px; border:2px solid #00ff88; display:flex; align-items:center; justify-content:center;">
+      <img src="assets/qrp.jpg" alt="QR pago" style="max-width:100%; max-height:100%;">
+    </div>
+    <button class="btn" onclick="paymentSent()">Pago enviado</button>
+    <button class="btn" onclick="goHome()">Cancelar</button>
+    <p>FCN-FONDOS DE INVERSION</p>
+  </div>
+
+  <!-- Barra inferior -->
+  <div class="bottom-nav" id="bottomNav" style="display:none;">
+    <button id="tab-home" onclick="showSection('home')">🏠 Inicio</button>
+    <button id="tab-investments" onclick="showSection('investments')">💰 Inversiones</button>
+    <button id="tab-team" onclick="showSection('team')">👥 Equipo</button>
+    <button id="tab-profile" onclick="showSection('profile')">👤 Yo</button>
+    <button id="tab-info" onclick="showSection('info')">📢 Importante</button>
+  </div>
+
+  <script>
+    const products = [
+      { id: 1, name: "Plan Premium", monto: 30000, diario: 7500, total: 450000 },
+      { id: 2, name: "Inversión Oro", monto: 60000, diario: 17400, total: 1044000 },
+      { id: 3, name: "Inversión Platino", monto: 120000, diario: 39000, total: 2370000 },
+      { id: 4, name: "Inversión Diamante", monto: 220000, diario: 79000, total: 4740000 },
+      { id: 5, name: "Inversion Millonaria", monto: 500000, diario: 129000, total: 7740000 }
+
+    ];
+
+    let userPhone = "";
+    let selectedProduct = null;
+
+    function loadProducts() {
+      const div = document.getElementById("products");
+      div.innerHTML = "";
+      products.forEach(p => {
+        div.innerHTML += `
+          <div class="card">
+            <h3>${p.name}</h3>
+            <p>Monto: $${p.monto.toLocaleString()}</p>
+            <p>Beneficio diario: $${p.diario.toLocaleString()}</p>
+            <p>Beneficio total: $${p.total.toLocaleString()}</p>
+            <button class="btn" onclick="buy(${p.id})">Invertir</button>
+          </div>`;
+      });
+    }
+
+    function showHome(phone) {
+      userPhone = phone;
+      document.getElementById("welcome").innerText = "Bienvenido, " + phone;
+      document.getElementById("login").style.display = "none";
+      document.getElementById("home").style.display = "block";
+      document.getElementById("bottomNav").style.display = "flex";
+      document.getElementById("profilePhone").innerText = phone;
+      loadProducts();
+      showSection("home");
+      cargarInversiones();
+
+async function showHome(phone) {
+  userPhone = phone;
+  document.getElementById("welcome").innerText = "Bienvenido, " + phone;
+  document.getElementById("login").style.display = "none";
+  document.getElementById("home").style.display = "block";
+  document.getElementById("bottomNav").style.display = "flex";
+  document.getElementById("profilePhone").innerText = phone;
+  await actualizarSaldo(); // ✅ Obtiene el saldo actualizado desde la BD
+  loadProducts();
+  showSection("home");
+  cargarInversiones();
+}
+
+
+    }
+
+    function showSection(name) {
+      const sections = ["home", "investments", "team", "profile", "info"];
+      sections.forEach(sec => {
+        document.getElementById("section-" + sec).style.display = (sec === name) ? "block" : "none";
+        document.getElementById("tab-" + sec)?.classList.toggle("active", sec === name);
+      });
+      if (name === "investments") cargarInversiones();
+    }
+
+    function buy(id) {
+      selectedProduct = products.find(p => p.id === id);
+      document.getElementById("payTitle").innerText = selectedProduct.name;
+      document.getElementById("payAmount").innerText = "$" + selectedProduct.monto.toLocaleString();
+      document.getElementById("payDaily").innerText = "$" + selectedProduct.diario.toLocaleString();
+      document.getElementById("payTotal").innerText = "$" + selectedProduct.total.toLocaleString();
+      document.getElementById("payment").style.display = "block";
+      document.getElementById("home").style.display = "none";
+    }
+
+    async function paymentSent() {
+      await fetch("/api/comprar", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone: userPhone, productoId: selectedProduct.id })
+      });
+      alert("✅ Inversión enviada al administrador para aprobación.");
+      goHome();
+    }
+
+    async function cargarInversiones() {
+  const res = await fetch(`/api/inversiones/${userPhone}`);
+  const inversiones = await res.json();
+  const div = document.getElementById("investmentsList");
+  div.innerHTML = "";
+
+  if (!inversiones.length) {
+    div.innerHTML = "<p>No tienes inversiones activas.</p>";
+    return;
+  }
+
+  inversiones.forEach(inv => {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const progresoBar = document.createElement("div");
+    progresoBar.className = "progress-bar";
+
+    const progreso = document.createElement("div");
+    progreso.className = "progress";
+    progreso.style.width = "0%";
+
+    progresoBar.appendChild(progreso);
+
+    const texto = document.createElement("p");
+    texto.innerText = "Progreso: 0%";
+
+    const btn = document.createElement("button");
+    btn.className = "btn";
+    btn.innerText = "🎁 Reclamar subsidio";
+    btn.disabled = true;
+    btn.onclick = () => reclamarSubsidio(inv.id);
+
+    card.innerHTML = `
+      <h3>${inv.producto}</h3>
+      <p>Monto: $${inv.monto.toLocaleString()}</p>
+      <p>Beneficio diario: $${inv.diario.toLocaleString()}</p>
+    `;
+    card.appendChild(progresoBar);
+    card.appendChild(texto);
+    card.appendChild(btn);
+    div.appendChild(card);
+
+    // 🔹 Actualizar barra en tiempo real
+    actualizarBarra(inv, progreso, texto, btn);
+  });
+}
+
+      function actualizarBarra(inv, barra, texto, boton) {
+  function calcularProgreso() {
+    if (!inv.ultimaRecompensa) return 0;
+    const ultima = new Date(inv.ultimaRecompensa).getTime();
+    const ahora = Date.now();
+    const horas = (ahora - ultima) / (1000 * 60 * 60);
+    return Math.min((horas / 24) * 100, 100);
+  }
+
+  function tick() {
+    const p = calcularProgreso();
+    barra.style.width = `${p}%`;
+    texto.innerText = `Progreso: ${p.toFixed(1)}%`;
+
+    // Habilita el botón al llegar al 100%
+    boton.disabled = p < 100;
+  }
+
+  tick(); // primera actualización inmediata
+  setInterval(tick, 1000); // actualiza cada segundo
+}
+
+
+      inversiones.forEach(inv => {
+        const progreso = inv.progreso || 0;
+        const puedeReclamar = progreso >= 100;
+        div.innerHTML += `
+          <div class="card">
+            <h3>${inv.producto}</h3>
+            <p>Monto: $${inv.monto.toLocaleString()}</p>
+            <p>Beneficio diario: $${inv.diario.toLocaleString()}</p>
+            <div class="progress-bar">
+              <div class="progress" style="width:${progreso}%;"></div>
+            </div>
+            <p>Progreso: ${progreso}%</p>
+            <button class="btn" onclick="reclamarSubsidio(${inv.id})" ${!puedeReclamar ? "disabled" : ""}>
+              🎁 Reclamar subsidio
+            </button>
+          </div>`;
+
+      });  
+
+
+    async function reclamarSubsidio(id) {
+      const res = await fetch("/api/reclamar-subsidio", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone: userPhone, inversionId: id })
+      });
+      const data = await res.json();
+      if (!res.ok) return alert(data.error || "Error al reclamar subsidio");
+      alert(`✅ Has reclamado tu subsidio de $${data.diario.toLocaleString()}`);
+      cargarInversiones();
+
+    alert(`✅ Has reclamado tu subsidio de $${data.diario.toLocaleString()}`);
+await actualizarSaldo(); // <-- Esto actualiza el saldo visible
+await cargarInversiones();
+
+
+    }
+
+    function goHome() {
+      document.getElementById("payment").style.display = "none";
+      document.getElementById("home").style.display = "block";
+      cargarInversiones();
+    }
+
+    function login() {
+      const phone = document.getElementById("loginPhone").value.trim();
+      const pass = document.getElementById("loginPass").value.trim();
+      if (!phone || !pass) return alert("Complete los campos.");
+      showHome(phone);
+    }
+
+    function logout() {
+      document.getElementById("home").style.display = "none";
+      document.getElementById("bottomNav").style.display = "none";
+      document.getElementById("login").style.display = "block";
+    }
+
+    function solicitarRetiro() {
+      const monto = parseFloat(document.getElementById("retiroMonto").value);
+      const nequi = document.getElementById("retiroNequi").value;
+      if (!monto || !nequi) return alert("Complete los campos.");
+      if (monto < 50000) return alert("El mínimo es 50,000.");
+      alert("✅ Solicitud enviada al administrador.");
+    }
+  </script>
+</body>
+</html>

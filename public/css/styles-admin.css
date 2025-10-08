@@ -1,0 +1,108 @@
+/* Estilos generales */
+body {
+  font-family: Arial, sans-serif;
+  background: #0d0d0d;
+  color: #f0f0f0;
+  margin: 0;
+  padding: 0;
+}
+
+/* Encabezado */
+header {
+  background: #111;
+  color: #00ff88;
+  padding: 1rem;
+  text-align: center;
+  border-bottom: 2px solid #00ff88;
+}
+
+/* Contenedor principal */
+.container {
+  width: 90%;
+  max-width: 1000px;
+  margin: 2rem auto;
+  background: #1a1a1a;
+  padding: 1.5rem;
+  border-radius: 10px;
+  border: 1px solid #00ff88;
+  box-shadow: 0 4px 10px rgba(0, 255, 136, 0.2);
+}
+
+/* Login */
+#login {
+  text-align: center;
+}
+#login input {
+  width: 80%;
+  margin: 0.5rem 0;
+  padding: 0.7rem;
+  border: 1px solid #00ff88;
+  border-radius: 6px;
+  background: #0d0d0d;
+  color: #fff;
+}
+#login button {
+  width: 84%;
+  padding: 0.7rem;
+  margin-top: 0.5rem;
+  background: #00ff88;
+  border: none;
+  border-radius: 6px;
+  font-weight: bold;
+  cursor: pointer;
+}
+#login button:hover {
+  background: #00cc66;
+}
+
+/* Panel */
+h2 {
+  margin-bottom: 1rem;
+  border-bottom: 1px solid #00ff88;
+  padding-bottom: 0.5rem;
+}
+
+/* Tablas */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0;
+  background: #222;
+  border-radius: 8px;
+  overflow: hidden;
+}
+th, td {
+  padding: 0.8rem;
+  text-align: left;
+  border-bottom: 1px solid #333;
+}
+th {
+  background: #00ff88;
+  color: #000;
+}
+tr:hover {
+  background: rgba(0, 255, 136, 0.1);
+}
+
+/* Botones */
+.btn {
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+}
+.btn-accept {
+  background: #00ff88;
+  color: #000;
+}
+.btn-accept:hover {
+  background: #00cc66;
+}
+.btn-reject {
+  background: #ff4444;
+  color: #fff;
+}
+.btn-reject:hover {
+  background: #cc0000;
+}

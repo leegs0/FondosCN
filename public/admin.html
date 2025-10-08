@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel Administrador - FCN</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    body {
+      background-color: #0c0c0c;
+      color: #00ff88;
+      font-family: Arial, sans-serif;
+      text-align: center;
+    }
+    .container {
+      max-width: 800px;
+      margin: auto;
+      padding: 1rem;
+    }
+    .card {
+      border: 1px solid #00ff88;
+      border-radius: 10px;
+      padding: 10px;
+      margin: 10px 0;
+      text-align: left;
+    }
+    .btn {
+      background: #00ff88;
+      color: #000;
+      border: none;
+      border-radius: 5px;
+      padding: 6px 12px;
+      cursor: pointer;
+      margin: 2px;
+    }
+    .btn:hover {
+      background: #00cc6a;
+    }
+    .tabs {
+      margin-bottom: 1rem;
+    }
+    .tabs button {
+      background: transparent;
+      border: 1px solid #00ff88;
+      color: #00ff88;
+      padding: 8px 12px;
+      border-radius: 5px;
+      margin: 0 5px;
+      cursor: pointer;
+    }
+    .tabs button.active {
+      background: #00ff88;
+      color: #000;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Panel de Administración FCN</h1>
+
+    <!-- LOGIN ADMIN -->
+    <div id="loginSection">
+      <input type="text" id="adminUser" placeholder="Usuario"><br>
+      <input type="password" id="adminPass" placeholder="Contraseña"><br>
+      <button class="btn" onclick="loginAdmin()">Entrar</button>
+    </div>
+
+    <!-- PANEL ADMIN -->
+    <div id="adminPanel" style="display:none;">
+      <div class="tabs">
+        <button id="tabUsuarios" class="active" onclick="showTab('usuarios')">👥 Usuarios</button>
+        <button id="tabOrdenes" onclick="showTab('ordenes')">🛒 Órdenes</button>
+        <button id="tabRetiros" onclick="showTab('retiros')">💸 Retiros</button>
+      </div>
+
+      <!-- USUARIOS -->
+      <div id="sectionUsuarios">
+        <h2>Usuarios Registrados</h2>
+        <div id="usuariosList"></div>
+      </div>
+
+      <!-- ÓRDENES -->
+      <div id="sectionOrdenes" style="display:none;">
+        <h2>Órdenes Pendientes</h2>
+        <div id="ordenesList"></div>
+      </div>
+
+      <!-- RETIROS -->
+      <div id="sectionRetiros" style="display:none;">
+        <h2>Retiros Pendientes</h2>
+        <div id="retirosList"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    async function loginAdmin() {
+      const user = document.getElementById("adminUser").value;
+      const password = document.getElementById("adminPass").value;
+
+      const res = await fetch("/api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ user, password })
+      });
+
+      if (!res.ok) {
+        alert("❌ Usuario o contraseña incorrectos");
+        return;
+      }
+
+      document.getElementById("loginSection").style.display = "none";
+      document.getElementById("adminPanel").style.display = "block";
+      cargarUsuarios();
+      cargarOrdenes();
+      cargarRetiros();
+    }
+
+    function showTab(tab) {
+      ["usuarios", "ordenes", "retiros"].forEach(id => {
+        document.getElementById(`section${id.charAt(0).toUpperCase() + id.slice(1)}`).style.display = (id === tab) ? "block" : "none";
+        document.getElementById(`tab${id.charAt(0).toUpperCase() + id.slice(1)}`).classList.toggle("active", id === tab);
+      });
+    }
+
+    // 🔹 Cargar usuarios
+    async function cargarUsuarios() {
+      const res = await fetch("/api/admin/usuarios");
+      const usuarios = await res.json();
+      const div = document.getElementById("usuariosList");
+      div.innerHTML = "";
+      if (!usuarios.length) {
+        div.innerHTML = "<p>No hay usuarios registrados aún.</p>";
+        return;
+      }
+      usuarios.forEach(u => {
+        div.innerHTML += `
+          <div class="card">
+            <h3>${u.name || "Sin nombre"}</h3>
+            <p><strong>Teléfono:</strong> ${u.phone}</p>
+            <p><strong>Saldo:</strong> $${u.saldo.toLocaleString()}</p>
+            <p><strong>Ingresos:</strong> $${u.ingresos.toLocaleString()}</p>
+          </div>
+        `;
+      });
+    }
+
+    // 🔹 Cargar órdenes
+    async function cargarOrdenes() {
+      const res = await fetch("/api/admin/ordenes");
+      const ordenes = await res.json();
+      const div = document.getElementById("ordenesList");
+      div.innerHTML = "";
+      if (!ordenes.length) {
+        div.innerHTML = "<p>No hay órdenes pendientes.</p>";
+        return;
+      }
+      ordenes.forEach(o => {
+        div.innerHTML += `
+          <div class="card">
+            <h3>${o.producto}</h3>
+            <p><strong>Teléfono:</strong> ${o.phone}</p>
+            <p><strong>Monto:</strong> $${o.monto.toLocaleString()}</p>
+            <p><strong>Estado:</strong> ${o.estado}</p>
+            <button class="btn" onclick="accionOrden(${o.id}, 'aprobar')">✅ Aprobar</button>
+            <button class="btn" onclick="accionOrden(${o.id}, 'rechazar')">❌ Rechazar</button>
+          </div>
+        `;
+      });
+    }
+
+    async function accionOrden(id, accion) {
+      await fetch(`/api/admin/ordenes/${id}/accion`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ accion })
+      });
+      alert(`Orden ${accion} correctamente`);
+      cargarOrdenes();
+      cargarUsuarios();
+    }
+
+    // 🔹 Cargar retiros
+    async function cargarRetiros() {
+      const res = await fetch("/api/admin/retiros");
+      const retiros = await res.json();
+      const div = document.getElementById("retirosList");
+      div.innerHTML = "";
+      if (!retiros.length) {
+        div.innerHTML = "<p>No hay retiros pendientes.</p>";
+        return;
+      }
+      retiros.forEach(r => {
+        div.innerHTML += `
+          <div class="card">
+            <p><strong>Teléfono:</strong> ${r.phone}</p>
+            <p><strong>Monto:</strong> $${r.monto.toLocaleString()}</p>
+            <button class="btn" onclick="accionRetiro(${r.id}, 'aprobar')">✅ Aprobar</button>
+            <button class="btn" onclick="accionRetiro(${r.id}, 'rechazar')">❌ Rechazar</button>
+          </div>
+        `;
+      });
+    }
+
+    async function accionRetiro(id, accion) {
+      await fetch(`/api/admin/retiros/${id}/accion`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ accion })
+      });
+      alert(`Retiro ${accion} correctamente`);
+      cargarRetiros();
+      cargarUsuarios();
+    }
+
+    // 🔁 Auto-refresh cada 10 segundos
+    setInterval(() => {
+      cargarUsuarios();
+      cargarOrdenes();
+      cargarRetiros();
+    }, 10000);
+  </script>
+</body>
+</html>
