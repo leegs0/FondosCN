@@ -1,0 +1,21 @@
+{
+  "name": "fondos",
+  "version": "1.0.0",
+  "description": "",
+  "main": "fixDB.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/leegs0/FondosCN.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/leegs0/FondosCN/issues"
+  },
+  "homepage": "https://github.com/leegs0/FondosCN#readme"
+}
